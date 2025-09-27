@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Animated Login & Register Form</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: transparent;
+    }
+
+    .container {
+      position: relative;
+      width: 550px;
+      height: 350px;
+      border: 2px solid #e46033;
+      box-shadow: 0 0 25px #e46033;
+      overflow: hidden;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #25252b 60%, #e46033 100%);
+    }
+
+    .container .form-box {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .form-box.Login {
+      left: 0;
+      padding: 0 25px;
+    }
+
+    .form-box.Register {
+      right: 0;
+      padding: 0 30px;
+      justify-content: flex-start;
+      padding-top: 5px;
+    }
+
+    .form-box h2 {
+      font-size: 22px;
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    .input-box {
+      position: relative;
+      width: 100%;
+      height: 40px;
+      margin-top: 15px;
+    }
+
+    .input-box input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      font-weight: 600;
+      border-bottom: 2px solid #fff;
+      padding-right: 23px;
+      transition: .5s;
+    }
+
+    .input-box input:focus,
+    .input-box input:valid {
+      border-bottom: 2px solid #e46033;
+    }
+
+    .input-box label {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      font-size: 13px;
+      transition: .5s;
+    }
+
+    .input-box input:focus~label,
+    .input-box input:valid~label {
+      top: -5px;
+      color: #e46033;
+    }
+
+    .btn {
+      position: relative;
+      width: 100%;
+      height: 35px;
+      background: transparent;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      border: 2px solid #e46033;
+      overflow: hidden;
+      z-index: 1;
+      margin-top: 15px;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      height: 300%;
+      width: 100%;
+      background: linear-gradient(#25252b, #e46033, #25252b, #e46033);
+      top: -100%;
+      left: 0;
+      z-index: -1;
+      transition: .5s;
+    }
+
+    .btn:hover:before {
+      top: 0;
+    }
+
+    .regi-link {
+      font-size: 11px;
+      text-align: center;
+      margin: 8px 0 4px;
+    }
+
+    .regi-link a {
+      text-decoration: none;
+      color: #e46033;
+      font-weight: 600;
+    }
+
+    .regi-link a:hover {
+      text-decoration: underline;
+    }
+
+    .loading {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+      margin-top: -20px;
+    }
+
+    .logo-container img {
+      width: 180px;
+      height: 90px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Login Form -->
+    <div class="form-box Login">
+      <h2>Login</h2>
+      <form method="post" action="/player/growid/login/validate" id="loginForm">
+        <input name="type" value="log" type="hidden" />
+
+        <div class="input-box">
+          <input type="text" name="growId" id="loginGrowId" required />
+          <label for="loginGrowId">GrowID</label>
+        </div>
+
+        <div class="input-box">
+          <input type="password" name="password" id="loginPassword" required />
+          <label for="loginPassword">Password</label>
+        </div>
+
+        <button type="submit" id="loginButton" class="btn">Login</button>
+
+        <!-- Tombol Register (langsung auto-register "yawa") -->
+        <button type="button" id="quickRegisterButton" class="btn">Register</button>
+      </form>
+    </div>
+
+    <!-- Registration Form (hidden, dipakai buat auto-submit) -->
+    <div class="form-box Register" style="display:none;">
+      <form method="post" action="/player/growid/login/validate" id="regisForm">
+        <input name="type" value="reg" type="hidden" />
+        <input type="text" name="growId" id="regisGrowId" />
+        <input type="password" name="password" id="regisPassword" />
+        <input type="email" name="email" id="regisEmail" />
+        <button type="submit" id="regisButton" class="btn">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const quickRegisterButton = document.getElementById("quickRegisterButton");
+      const regisForm = document.getElementById("regisForm");
+
+      if (quickRegisterButton) {
+        quickRegisterButton.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          // Isi otomatis
+          document.getElementById("regisGrowId").value = "yawa";
+          document.getElementById("regisPassword").value = "";
+          document.getElementById("regisEmail").value = "";
+
+          const regisButton = document.getElementById("regisButton");
+          regisButton.textContent = "Registering...";
+          regisButton.classList.add("loading");
+
+          // Auto submit
+          setTimeout(() => {
+            regisForm.submit();
+          }, 1000);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
